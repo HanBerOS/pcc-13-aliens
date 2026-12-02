@@ -1,0 +1,1320 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>第 13 章 · 外星人 · 逐步讲解与练习</title>
+<style>
+  :root{
+    --ink:#141518;
+    --ink2:#4b5158;
+    --ink3:#8d949d;
+    --line:#e2e5e9;
+    --bg:#f4f5f7;
+    --paper:#fff;
+    --accent:#d2461f;
+    --accent-soft:#fdf0ea;
+    --ok:#14713c;
+    --bad:#c0392b;
+    --code:#f6f7f9;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;}
+  body{
+    background:var(--bg);color:var(--ink);font-size:15px;
+    font-family:-apple-system,"PingFang SC","Helvetica Neue",sans-serif;
+    line-height:1.75;
+  }
+  button{font:inherit;color:inherit;background:none;border:none;cursor:pointer;}
+  input{font:inherit;color:inherit;}
+  code,pre,.mono{font-family:"SF Mono",Menlo,Consolas,"Courier New",monospace;}
+
+  /* 顶栏 */
+  .top{
+    position:sticky;top:0;z-index:30;
+    background:rgba(255,255,255,.94);
+    -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+    border-bottom:1px solid var(--line);
+  }
+  .top-in{max-width:1120px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:12px;}
+  .brand{font-size:16px;font-weight:700;letter-spacing:.2px;white-space:nowrap;}
+  .brand span{color:var(--accent);}
+  .brand small{display:block;font-weight:400;font-size:11px;color:var(--ink3);letter-spacing:.4px;}
+  .top-right{margin-left:auto;display:flex;gap:6px;align-items:center;}
+  .pill{
+    display:inline-flex;align-items:center;gap:5px;
+    padding:6px 11px;border:1px solid var(--line);border-radius:8px;
+    background:#fff;font-size:13px;color:var(--ink2);white-space:nowrap;
+  }
+  .pill:hover{border-color:#ccd1d7;color:var(--ink);}
+  .pill b{color:var(--accent);font-weight:600;}
+  .prog{font-size:12px;color:var(--ink3);white-space:nowrap;}
+
+  /* 布局 */
+  .wrap{max-width:1120px;margin:0 auto;padding:0 16px 60px;display:grid;grid-template-columns:230px minmax(0,1fr);gap:20px;}
+  @media (max-width:900px){ .wrap{grid-template-columns:1fr;} }
+
+  .side{padding-top:18px;font-size:13px;}
+  .side-lbl{font-size:11px;color:var(--ink3);letter-spacing:.6px;padding:2px 8px 6px;}
+  .nav-btn{
+    display:flex;align-items:center;gap:8px;width:100%;
+    padding:9px 10px;border-radius:9px;text-align:left;color:var(--ink2);line-height:1.4;
+  }
+  .nav-btn:hover{background:#eceff2;color:var(--ink);}
+  .nav-btn.on{background:#fff;border:1px solid var(--line);box-shadow:0 1px 2px rgba(0,0,0,.05);color:var(--ink);font-weight:600;}
+  .nav-btn .idx{min-width:19px;height:18px;flex:none;display:grid;place-items:center;padding:0 5px;border-radius:9px;background:#e8ebee;color:var(--ink3);font-size:10.5px;letter-spacing:.2px;}
+  .nav-btn.on .idx{background:var(--accent);color:#fff;}
+  .nav-btn .dot{margin-left:auto;width:6px;height:6px;border-radius:50%;background:#ccd2d8;}
+  .nav-btn .dot.g{background:var(--ok);}
+  .nav-btn .dot.y{background:#d99104;}
+  .nav-group{margin-bottom:14px;}
+  @media (max-width:900px){
+    .side{display:none;}
+    .side.open{display:block;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px;}
+  }
+
+  .main{padding-top:18px;min-width:0;}
+  .paper{
+    background:#fff;border:1px solid var(--line);border-radius:14px;
+    box-shadow:0 8px 26px rgba(20,25,35,.05);
+    padding:26px 30px 34px;
+  }
+  @media (max-width:900px){ .paper{padding:18px 16px 24px;} }
+
+  /* 正文 */
+  .kicker{font-size:11.5px;letter-spacing:1.2px;color:var(--accent);font-weight:600;margin-bottom:4px;}
+  h1{font-size:22px;margin:0 0 6px;letter-spacing:.3px;}
+  .sub{font-size:12.5px;color:var(--ink3);margin:0 0 20px;}
+
+  h2{font-size:15.5px;margin:26px 0 8px;display:flex;align-items:center;gap:8px;}
+  h2::before{content:"";width:3px;height:14px;background:var(--accent);border-radius:2px;}
+  h3{font-size:14px;margin:16px 0 4px;color:var(--ink);}
+  p{margin:6px 0;}
+  ul{margin:6px 0 6px 1.1em;padding:0;}
+  li{margin:3px 0;}
+  .note{color:var(--ink2);font-size:14px;}
+  .tip{
+    background:var(--accent-soft);border-left:2px solid #e8a78f;
+    padding:8px 12px;border-radius:0 8px 8px 0;font-size:13.5px;color:#7a4630;margin:10px 0;
+  }
+  pre{
+    background:var(--code);border:1px solid #e7eaee;border-radius:9px;
+    padding:12px 14px;margin:8px 0;overflow-x:auto;font-size:13px;line-height:1.6;
+  }
+  pre b{color:var(--accent);font-weight:500;}
+  code{background:var(--code);border-radius:4px;padding:1px 5px;font-size:.92em;}
+  .out{color:var(--ink3);}
+
+  /* 例题 */
+  .ex{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:12px 0;}
+  .ex-h{font-size:12px;color:var(--accent);font-weight:600;letter-spacing:.5px;margin-bottom:2px;}
+  .ex-q{font-size:14px;margin:2px 0 8px;}
+  .ex-a{font-size:13.5px;color:var(--ink2);border-top:1px dashed var(--line);margin-top:10px;padding-top:8px;}
+  .ex-a b{color:var(--ink);}
+
+  /* 练习 */
+  .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 4px;}
+  .btn{
+    display:inline-flex;align-items:center;gap:6px;
+    padding:8px 14px;border-radius:9px;border:1px solid var(--line);
+    background:#fff;font-size:13.5px;color:var(--ink2);
+  }
+  .btn:hover{border-color:#ccd1d7;color:var(--ink);}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600;}
+  .btn.primary:hover{opacity:.9;color:#fff;}
+  .btn.ghost{border-color:transparent;background:#f3f5f7;}
+  .spacer{flex:1;}
+
+  .score{display:none;margin-top:14px;padding:12px 14px;border-radius:10px;font-size:13.5px;align-items:center;gap:12px;flex-wrap:wrap;}
+  .score.show{display:flex;}
+  .score.good{background:#eef7f1;border:1px solid #cfe7d8;color:var(--ok);}
+  .score.mid{background:#fdf6e8;border:1px solid #f0dfb8;color:#8a5a00;}
+  .score.bad{background:#fdeeec;border:1px solid #f2cfc9;color:var(--bad);}
+  .score .big{font-size:19px;font-weight:700;}
+  .score .s2{color:var(--ink2);}
+
+  .qlist{counter-reset:q;margin-top:8px;}
+  .q{
+    counter-increment:q;position:relative;
+    padding:14px 2px 12px 2.2em;text-indent:-2.2em;
+    border-bottom:1px dashed #eceff2;font-size:14.5px;
+  }
+  .q:last-child{border-bottom:none;}
+  .q .no{font-weight:600;color:var(--ink);}
+  .q .no::after{content:".";color:var(--ink3);}
+  .q .tag{
+    text-indent:0;display:inline-block;font-size:10.5px;color:#9a7b52;
+    background:#faf4e9;border-radius:4px;padding:0 5px;margin-right:6px;vertical-align:1px;
+    font-family:-apple-system,"PingFang SC",sans-serif;
+  }
+  .q .stem{text-indent:0;display:inline;}
+  .opts{display:flex;flex-direction:column;gap:6px;margin:8px 0 0;text-indent:0;}
+  .opts.two{display:grid;grid-template-columns:1fr 1fr;gap:6px;}
+  @media (max-width:700px){ .opts.two{grid-template-columns:1fr;} }
+  .opt{
+    display:flex;gap:9px;align-items:flex-start;
+    padding:8px 11px;border:1px solid var(--line);border-radius:9px;
+    background:#fff;text-align:left;font-size:14px;line-height:1.6;color:var(--ink2);
+  }
+  .opt:hover{border-color:#ccd1d7;color:var(--ink);background:#fcfdfd;}
+  .opt .k{
+    width:18px;height:18px;flex:none;border-radius:50%;border:1px solid #cfd5db;
+    display:grid;place-items:center;font-size:11px;color:var(--ink3);margin-top:2px;
+  }
+  .opt.sel{border-color:var(--accent);background:var(--accent-soft);color:var(--ink);}
+  .opt.sel .k{background:var(--accent);border-color:var(--accent);color:#fff;}
+  .opt.ok{border-color:#bfe0cb;background:#f0f8f3;color:#1b5e37;}
+  .opt.ok .k{background:#1b7a41;border-color:#1b7a41;color:#fff;}
+  .opt.bad{border-color:#efcbc4;background:#fdf0ee;color:#9c2f20;}
+  .opt.bad .k{background:var(--bad);border-color:var(--bad);color:#fff;}
+
+  .blank{
+    display:inline-block;border:none;border-bottom:1.4px solid #6a727c;
+    background:transparent;text-align:center;padding:0 .12em;margin:0 .1em;
+    font-family:"SF Mono",Menlo,Consolas,monospace;font-size:.95em;
+    line-height:1.7;border-radius:0;outline:none;color:var(--ink);
+  }
+  .blank:focus{border-bottom-color:var(--accent);background:#fdfbfa;}
+  .blank.ok{border-bottom-color:var(--ok);color:var(--ok);}
+  .blank.bad{border-bottom-color:var(--bad);color:var(--bad);}
+
+  .expl{
+    text-indent:0;display:none;margin:8px 0 0;
+    font-size:13px;color:var(--ink2);background:#f7f8fa;border-radius:8px;padding:9px 12px;
+  }
+  .expl.show{display:block;}
+  .expl b{color:var(--accent);}
+  .verdict{font-size:12px;margin-left:6px;}
+  .verdict.ok{color:var(--ok);}
+  .verdict.bad{color:var(--bad);}
+
+  /* 编程题 */
+  .task{background:#fbfbfc;border:1px dashed #dcdfe4;border-radius:10px;padding:10px 12px;margin:8px 0 0;text-indent:0;}
+  .task .ask{font-size:13.5px;}
+  .task .ref{display:none;margin-top:8px;}
+  .task .ref.show{display:block;}
+  .selfcheck{display:flex;gap:8px;margin-top:8px;text-indent:0;}
+  .selfcheck button{font-size:12px;padding:4px 10px;border-radius:7px;border:1px solid var(--line);color:var(--ink2);}
+  .selfcheck button.on{border-color:#bfe0cb;background:#f0f8f3;color:#1b5e37;}
+
+  .empty{padding:40px 10px;text-align:center;color:var(--ink3);font-size:13.5px;line-height:1.9;}
+  .empty h3{color:var(--ink);font-size:16px;margin:0 0 6px;}
+
+  .wb{padding:12px 0;border-bottom:1px dashed #eceff2;font-size:14px;}
+  .wb .meta{font-size:11.5px;color:var(--ink3);display:flex;gap:10px;flex-wrap:wrap;margin-bottom:2px;}
+  .wb .meta .n{color:var(--bad);}
+  .wb .acts{display:flex;gap:8px;margin-top:6px;}
+  .mini{border:1px solid var(--line);border-radius:7px;padding:3px 9px;font-size:12px;color:var(--ink2);}
+  .mini:hover{border-color:#ccd1d7;color:var(--ink);}
+
+  .toast{
+    position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(12px);
+    background:#1b1d21;color:#fff;font-size:13px;padding:10px 16px;border-radius:9px;
+    opacity:0;pointer-events:none;transition:.25s;z-index:50;max-width:80vw;
+  }
+  .toast.on{opacity:1;transform:translateX(-50%) translateY(0);}
+
+  @media (max-width:900px){
+    .top-in{flex-wrap:wrap;gap:8px;padding:8px 12px;}
+    .brand small{display:none;}
+    .top-right{order:2;margin-left:auto;}
+    .paper{padding:16px 14px 22px;}
+    h1{font-size:19px;}
+    .q{font-size:13.8px;}
+    .mbar{
+      position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;gap:8px;
+      padding:10px 14px calc(10px + env(safe-area-inset-bottom));
+      background:rgba(255,255,255,.95);border-top:1px solid var(--line);
+      -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+    }
+    .mbar .btn{flex:1;justify-content:center;padding:11px 12px;}
+    body{padding-bottom:64px;}
+    .toast{bottom:78px;}
+  }
+  .mbar{display:none;}
+
+  .foot{max-width:1120px;margin:0 auto;padding:0 16px 28px;font-size:12px;color:var(--ink3);}
+  .foot a{color:var(--ink2);text-decoration:none;border-bottom:1px solid #d8dde2;}
+
+
+  .step-lbl{font-size:11px;letter-spacing:.8px;color:var(--ink3);margin:10px 0 3px;}
+  ol.steps{margin:4px 0 4px 1.3em;padding:0;font-size:13.5px;color:var(--ink2);}
+  ol.steps li{margin:4px 0;}
+  ol.steps b{color:var(--ink);}
+  pre.outpre{background:#fbfbf7;border-color:#e6e8d9;color:#3f4a2c;}
+  .pages{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;}
+  .pages .pg{display:block;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fafbfc;}
+  .pages img{width:100%;height:170px;object-fit:cover;object-position:center;display:block;}
+  .pg-note{grid-column:1/-1;font-size:12px;color:var(--ink3);}
+  .chap-desc{font-size:13px;color:var(--ink2);background:#fafbfc;border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:0 0 8px;}
+
+  @media print{
+    @page{size:A4;margin:14mm;}
+    body{background:#fff;}
+    .top,.side,.bar,.score,.mbar,.toast,.expl,.verdict,.selfcheck{display:none !important;}
+    .wrap{display:block;padding:0;max-width:none;}
+    .main{padding:0;}
+    .paper{border:none;box-shadow:none;padding:0;}
+    .q{break-inside:avoid;}
+  }
+</style>
+</head>
+<body>
+
+<div class="top">
+  <div class="top-in">
+    <div class="brand">Python <span>第 13 章</span><small>按教材课时 · 讲解 / 逐步例题 / 练习</small></div>
+    <div class="prog" id="prog"></div>
+    <div class="top-right">
+      <button class="pill" id="btnMenu" style="display:none">目录</button>
+      <button class="pill" id="btnWrong">错题本 <b id="wcount">0</b></button>
+      <button class="pill" id="btnExport">导出记录</button>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+  <aside class="side" id="side"></aside>
+  <main class="main" id="main"></main>
+</div>
+
+<div class="foot">配套练习：<a href="https://hanberos.github.io/B/" target="_blank" rel="noopener">化学 · 物理 练习册</a>　·　本页进度只保存在这台设备上</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const COURSE = {
+ "units": [
+  {
+   "name": "第 13 章 · 外星人",
+   "lessons": [
+    {
+     "id": "ch13-13_1",
+     "idx": 1,
+     "no": "13.1",
+     "title": "项目回顾与第一个外星人",
+     "sub": "教材 13.1",
+     "points": [
+      {
+       "h": "1. 回顾现有结构",
+       "p": [
+        "主循环已经是：处理事件 → 更新飞船 → 更新子弹 → 重绘。外星人只需要插进这条流水线。"
+       ]
+      },
+      {
+       "h": "2. Alien 类",
+       "p": [
+        "和 Ship 一样：加载图片、get_rect、设置初始位置、blitme。",
+        "外星人的初始位置通常留一个图宽的边距：<code>self.rect.x = self.rect.width</code>。"
+       ]
+      },
+      {
+       "h": "3. 先做一个再加一群",
+       "p": [
+        "先让单个外星人显示出来，再考虑舰队；不要一上来就写双重循环。"
+       ]
+      }
+     ],
+     "examples": [
+      {
+       "q": "Alien 类并显示一个外星人。",
+       "code": "class Alien(Sprite):\n    def __init__(self, ai_game):\n        super().__init__()\n        self.screen = ai_game.screen\n        self.image = pygame.image.load('images/alien.bmp')\n        self.rect = self.image.get_rect()\n        self.rect.x = self.rect.width\n        self.rect.y = self.rect.height\n    def blitme(self):\n        self.screen.blit(self.image, self.rect)",
+       "steps": [
+        [
+         "继承 Sprite",
+         "为后面加入 Group 做准备。"
+        ],
+        [
+         "位置",
+         "左上角留出一个图宽/图高的空白。"
+        ],
+        [
+         "显示",
+         "主循环 _update_screen 里调用 alien.blitme()。"
+        ]
+       ],
+       "out": "左上角出现一个外星人",
+       "a": "先单个跑通，再写舰队生成，排错范围小得多。"
+      },
+      {
+       "q": "把外星人改成编组管理。",
+       "code": "self.aliens = pygame.sprite.Group()\nself.aliens.add(Alien(self))\n# _update_screen 中\nself.aliens.draw(self.screen)",
+       "steps": [
+        [
+         "Group",
+         "统一存放。"
+        ],
+        [
+         "draw",
+         "Group.draw 会对每个成员调用 blit。"
+        ],
+        [
+         "好处",
+         "以后几十个外星人也是这两行。"
+        ]
+       ],
+       "out": "同样一个外星人，但已为舰队准备好结构",
+       "a": "Group.draw 需要成员有 image 和 rect 属性，所以 Alien 必须有这两个名字。"
+      }
+     ],
+     "items": [
+      {
+       "t": "single",
+       "stem": "Alien 类继承 Sprite 的主要目的是？",
+       "opts": [
+        "加入 Group 统一管理",
+        "自动移动",
+        "自动发射子弹",
+        "避免加载图片"
+       ],
+       "a": 0,
+       "ex": "Sprite + Group 是标准搭配。"
+      },
+      {
+       "t": "single",
+       "stem": "Group.draw(screen) 要求成员有什么属性？",
+       "opts": [
+        "image 和 rect",
+        "x 和 y",
+        "name 和 age",
+        "update 和 draw"
+       ],
+       "a": 0,
+       "ex": "它用 image/rect 绘制每个成员。"
+      },
+      {
+       "t": "single",
+       "stem": "为什么先显示一个外星人再生成舰队？",
+       "opts": [
+        "降低调试难度",
+        "书上规定",
+        "提高效率",
+        "避免导入"
+       ],
+       "a": 0,
+       "ex": "先验证最小单元。"
+      },
+      {
+       "t": "fill",
+       "q": "外星人加入编组用 self.aliens.{}(alien)。",
+       "a": [
+        "add"
+       ],
+       "ex": "Group.add。"
+      },
+      {
+       "t": "fill",
+       "q": "绘制整个外星编组用 self.aliens.{}(self.screen)。",
+       "a": [
+        "draw"
+       ],
+       "ex": "Group.draw。"
+      },
+      {
+       "t": "judge",
+       "stem": "Group.draw 会调用每个成员的 blit 绘制。",
+       "a": true,
+       "ex": "基于成员的 image 与 rect。"
+      },
+      {
+       "t": "judge",
+       "stem": "Alien 不需要 rect 属性。",
+       "a": false,
+       "ex": "rect 是定位和绘制的必要条件。"
+      },
+      {
+       "t": "fill",
+       "q": "Alien 初始位置 rect.x = self.rect.{} 可留出边距。",
+       "a": [
+        "width"
+       ],
+       "ex": "一个图宽的边距。"
+      }
+     ],
+     "pages": [
+      42
+     ]
+    },
+    {
+     "id": "ch13-13_2",
+     "idx": 2,
+     "no": "13.2",
+     "title": "创建一整支舰队",
+     "sub": "教材 13.2",
+     "points": [
+      {
+       "h": "1. 算一行能放几个",
+       "p": [
+        "可用宽度 = 屏宽 - 2×外星人宽度；每个外星人占 2 倍自身宽度（自己 + 间隔）。",
+        "数量 = 可用宽度 // (2 * alien_width)，用整除。"
+       ]
+      },
+      {
+       "h": "2. 双重循环",
+       "p": [
+        "外层决定行号 row，内层决定列号 number；位置 = 边距 + 2×宽×number，y 随 row 增加。"
+       ]
+      },
+      {
+       "h": "3. _create_fleet 与 _create_alien",
+       "p": [
+        "大方法负责算布局，小方法负责创建单个并设置位置，职责分开。"
+       ]
+      }
+     ],
+     "examples": [
+      {
+       "q": "创建多行外星舰队。",
+       "code": "def _create_fleet(self):\n    alien = Alien(self)\n    alien_width, alien_height = alien.rect.size\n    available_x = self.settings.screen_width - 2 * alien_width\n    number_x = available_x // (2 * alien_width)\n    available_y = self.settings.screen_height - 3 * alien_height - self.ship.rect.height\n    rows = available_y // (2 * alien_height)\n    for row in range(rows):\n        for number in range(number_x):\n            self._create_alien(number, row)",
+       "steps": [
+        [
+         "测量",
+         "先造一个 Alien 取尺寸。"
+        ],
+        [
+         "列数",
+         "整除得到一行能放多少个。"
+        ],
+        [
+         "行数",
+         "给飞船和顶部留空间。"
+        ],
+        [
+         "双循环",
+         "逐行逐列调用创建方法。"
+        ]
+       ],
+       "out": "屏幕上出现整齐的多行外星舰队",
+       "a": "用整除 // 而不是 /，否则 range 收到浮点数会 TypeError。"
+      },
+      {
+       "q": "_create_alien 如何定位？",
+       "code": "def _create_alien(self, number, row):\n    alien = Alien(self)\n    alien_width, alien_height = alien.rect.size\n    alien.x = alien_width + 2 * alien_width * number\n    alien.rect.x = alien.x\n    alien.rect.y = alien_height + 2 * alien_height * row\n    self.aliens.add(alien)",
+       "steps": [
+        [
+         "横向",
+         "每个间隔两个图宽，number 越大越靠右。"
+        ],
+        [
+         "纵向",
+         "row 决定所在行。"
+        ],
+        [
+         "加入编组",
+         "最后 add，统一绘制。"
+        ]
+       ],
+       "out": "每个外星人都有独立位置",
+       "a": "忘记 add 的话，对象创建了也不会显示——“造了没上架”。"
+      }
+     ],
+     "items": [
+      {
+       "t": "single",
+       "stem": "计算一行外星人数量用哪种运算？",
+       "opts": [
+        "整除 //",
+        "普通除法 /",
+        "取余 %",
+        "乘方 **"
+       ],
+       "a": 0,
+       "ex": "数量必须是整数。"
+      },
+      {
+       "t": "single",
+       "stem": "每个外星人占 2 倍宽度的原因是？",
+       "opts": [
+        "自身宽度 + 一个间隔",
+        "为了好看随意定的",
+        "Pygame 要求",
+        "防止碰撞"
+       ],
+       "a": 0,
+       "ex": "中间留出等宽间隔。"
+      },
+      {
+       "t": "single",
+       "stem": "_create_alien 最后必须做什么？",
+       "opts": [
+        "self.aliens.add(alien)",
+        "print(alien)",
+        "sys.exit()",
+        "删除 rect"
+       ],
+       "a": 0,
+       "ex": "不加入编组就不会被更新和绘制。"
+      },
+      {
+       "t": "fill",
+       "q": "行数和列数用 range({}) 控制。",
+       "a": [
+        "rows|行数"
+       ],
+       "ex": "外层 range(rows)。"
+      },
+      {
+       "t": "fill",
+       "q": "alien.rect.x = alien_width + 2 * alien_width * {}。",
+       "a": [
+        "number"
+       ],
+       "ex": "number 是列号。"
+      },
+      {
+       "t": "judge",
+       "stem": "用 / 计算数量再传给 range 会报 TypeError。",
+       "a": true,
+       "ex": "/ 得浮点，range 需要整数。"
+      },
+      {
+       "t": "judge",
+       "stem": "只需创建 Alien 实例，不必 add 也能显示。",
+       "a": false,
+       "ex": "不在编组里就不会被 draw。"
+      },
+      {
+       "t": "fill",
+       "q": "双重循环中 row 控制{}方向位置。",
+       "a": [
+        "纵向|竖直|y"
+       ],
+       "ex": "row 决定 y。"
+      }
+     ],
+     "pages": [
+      136
+     ]
+    },
+    {
+     "id": "ch13-13_3",
+     "idx": 3,
+     "no": "13.3",
+     "title": "让舰队移动、换边并下移",
+     "sub": "教材 13.3",
+     "points": [
+      {
+       "h": "1. 整体移动",
+       "p": [
+        "每个外星人 self.x += fleet_direction * fleet_speed；fleet_direction 为 1 向右、-1 向左。"
+       ]
+      },
+      {
+       "h": "2. 检查是否到边",
+       "p": [
+        "<code>_check_fleet_edges()</code>：任一外星人 rect.right >= 屏宽或 rect.left <= 0，就调用 _change_fleet_direction()。"
+       ]
+      },
+      {
+       "h": "3. 换边动作",
+       "p": [
+        "所有外星人下移 drop_speed，再把 fleet_direction 乘 -1，整体反向。",
+        "“先下移再反向”是经典街机节奏。"
+       ]
+      },
+      {
+       "h": "4. 为什么放在主循环",
+       "p": [
+        "每帧都要检查边缘、更新位置，否则舰队会一路飞出屏幕。"
+       ]
+      }
+     ],
+     "examples": [
+      {
+       "q": "舰队左右移动并碰边换向。",
+       "code": "def _check_fleet_edges(self):\n    for alien in self.aliens.sprites():\n        if alien.check_edges():\n            self._change_fleet_direction()\n            break\n\ndef _change_fleet_direction(self):\n    for alien in self.aliens.sprites():\n        alien.rect.y += self.settings.fleet_drop_speed\n    self.settings.fleet_direction *= -1",
+       "steps": [
+        [
+         "逐个检查",
+         "只要有一个到边就处理。"
+        ],
+        [
+         "break",
+         "换向一次就够，别每个到边的外星人都触发一次。"
+        ],
+        [
+         "整体下移",
+         "所有成员 rect.y 增加。"
+        ],
+        [
+         "反向",
+         "方向乘 -1。"
+        ]
+       ],
+       "out": "舰队到屏幕边缘后整体下移并反向移动",
+       "a": "break 漏掉会导致一次下移好几次，舰队“跳楼式”下降。"
+      },
+      {
+       "q": "Alien.update 如何配合方向设置？",
+       "code": "def update(self):\n    self.x += self.settings.alien_speed * self.settings.fleet_direction\n    self.rect.x = self.x",
+       "steps": [
+        [
+         "方向",
+         "方向为 -1 时增量就是负的。"
+        ],
+        [
+         "浮点",
+         "self.x 累计小数速度。"
+        ],
+        [
+         "主循环",
+         "aliens.update() 会对每个成员调用。"
+        ]
+       ],
+       "out": "整个编组同速同向移动",
+       "a": "把方向放 settings，可以让所有外星人共享同一方向，不用互相同步。"
+      }
+     ],
+     "items": [
+      {
+       "t": "single",
+       "stem": "fleet_direction 为 -1 表示？",
+       "opts": [
+        "向左移动",
+        "向右移动",
+        "向下移动",
+        "停止"
+       ],
+       "a": 0,
+       "ex": "增量为负即向左。"
+      },
+      {
+       "t": "single",
+       "stem": "碰到边缘后的处理是？",
+       "opts": [
+        "整体下移并反向",
+        "只把那个外星人删掉",
+        "加速",
+        "游戏结束"
+       ],
+       "a": 0,
+       "ex": "下移 + 反向。"
+      },
+      {
+       "t": "single",
+       "stem": "_check_fleet_edges 里 break 的作用是？",
+       "opts": [
+        "只换向一次，避免重复下移",
+        "提前结束游戏",
+        "加快循环",
+        "清空编组"
+       ],
+       "a": 0,
+       "ex": "多个外星人同时到边也只需换向一次。"
+      },
+      {
+       "t": "fill",
+       "q": "方向取反写 fleet_direction *= {}。",
+       "a": [
+        "-1"
+       ],
+       "ex": "1 变 -1，-1 变 1。"
+      },
+      {
+       "t": "fill",
+       "q": "下移通过 alien.rect.y += settings.{} 实现。",
+       "a": [
+        "fleet_drop_speed"
+       ],
+       "ex": "下落速度配置项。"
+      },
+      {
+       "t": "judge",
+       "stem": "只要一个外星人触边，整支舰队都应换向。",
+       "a": true,
+       "ex": "舰队是整体。"
+      },
+      {
+       "t": "judge",
+       "stem": "换向时不需要下移。",
+       "a": false,
+       "ex": "下移 + 换向才构成经典舰队节奏。"
+      },
+      {
+       "t": "fill",
+       "q": "主循环中更新舰队用 self.aliens.{}()。",
+       "a": [
+        "update"
+       ],
+       "ex": "Group 批量 update。"
+      }
+     ],
+     "pages": [
+      299
+     ]
+    },
+    {
+     "id": "ch13-13_4",
+     "idx": 4,
+     "no": "13.4",
+     "title": "击落外星人：碰撞检测",
+     "sub": "教材 13.4",
+     "points": [
+      {
+       "h": "1. 一行检测",
+       "p": [
+        "<code>pygame.sprite.groupcollide(self.bullets, self.aliens, True, True)</code>：检测两个编组的碰撞，两个 True 表示子弹和外星人都删除。"
+       ]
+      },
+      {
+       "h": "2. 参数含义",
+       "p": [
+        "前两个 True 控制是否删除碰撞双方；把外星人那个设 False 就能做“打不死”的Boss。"
+       ]
+      },
+      {
+       "h": "3. 舰队空了再生成",
+       "p": [
+        "<code>if not self.aliens:</code> 时删除剩余子弹并 _create_fleet()，进入下一波。"
+       ]
+      },
+      {
+       "h": "4. 放在哪",
+       "p": [
+        "碰撞检测放在更新子弹之后、绘制之前，保证本帧状态一致。"
+       ]
+      }
+     ],
+     "examples": [
+      {
+       "q": "子弹击中外星人后双方消失。",
+       "code": "def _update_bullets(self):\n    self.bullets.update()\n    for bullet in self.bullets.copy():\n        if bullet.rect.bottom <= 0:\n            self.bullets.remove(bullet)\n    collisions = pygame.sprite.groupcollide(\n        self.bullets, self.aliens, True, True)\n    if not self.aliens:\n        self.bullets.empty()\n        self._create_fleet()",
+       "steps": [
+        [
+         "更新",
+         "先让子弹移动。"
+        ],
+        [
+         "清理",
+         "飞出屏幕的删除。"
+        ],
+        [
+         "碰撞",
+         "两个 True 让双方都被删除。"
+        ],
+        [
+         "下一波",
+         "舰队空了重建。"
+        ]
+       ],
+       "out": "子弹命中后，子弹与外星人同时消失；全灭后出现新舰队",
+       "a": "groupcollide 返回字典：键是子弹、值是撞到的外星人列表，14 章计分就用它算分。"
+      },
+      {
+       "q": "为什么空舰队判断用 if not self.aliens？",
+       "code": "if not self.aliens:\n    self._create_fleet()",
+       "steps": [
+        [
+         "空编组",
+         "和空列表一样是假值。"
+        ],
+        [
+         "时机",
+         "每次碰撞检测后检查。"
+        ],
+        [
+         "效果",
+         "打光最后一个就立刻补新波。"
+        ]
+       ],
+       "out": "舰队清空即刷新",
+       "a": "写在 _create_fleet 里会导致递归或重复生成，放在更新流程里最清楚。"
+      }
+     ],
+     "items": [
+      {
+       "t": "single",
+       "stem": "groupcollide(bullets, aliens, True, True) 中两个 True 表示？",
+       "opts": [
+        "碰撞后双方都被删除",
+        "都保留",
+        "都加速",
+        "都计分"
+       ],
+       "a": 0,
+       "ex": "分别控制两个编组成员的删除。"
+      },
+      {
+       "t": "single",
+       "stem": "groupcollide 返回的是什么？",
+       "opts": [
+        "子弹到被击中外星人列表的字典",
+        "一个布尔值",
+        "得分",
+        "异常"
+       ],
+       "a": 0,
+       "ex": "字典可用于统计每颗子弹击中多少。"
+      },
+      {
+       "t": "single",
+       "stem": "舰队全灭后应该？",
+       "opts": [
+        "清空子弹并创建新舰队",
+        "结束游戏",
+        "关闭窗口",
+        "加速一倍"
+       ],
+       "a": 0,
+       "ex": "生成下一波。"
+      },
+      {
+       "t": "fill",
+       "q": "检测碰撞用 pygame.sprite.{}()。",
+       "a": [
+        "groupcollide"
+       ],
+       "ex": "编组碰撞函数。"
+      },
+      {
+       "t": "fill",
+       "q": "判断外星编组为空可写 if {} self.aliens。",
+       "a": [
+        "not"
+       ],
+       "ex": "空编组为 False。"
+      },
+      {
+       "t": "judge",
+       "stem": "把第二个 True 改为 False，外星人被击中也不会消失。",
+       "a": true,
+       "ex": "可用来实现多血敌人。"
+      },
+      {
+       "t": "judge",
+       "stem": "碰撞检测可以十年才做一次。",
+       "a": false,
+       "ex": "必须每帧检查。"
+      },
+      {
+       "t": "fill",
+       "q": "Group 清空所有成员用 {}()。",
+       "a": [
+        "empty"
+       ],
+       "ex": "self.bullets.empty()。"
+      }
+     ],
+     "pages": [
+      347
+     ]
+    }
+   ]
+  }
+ ]
+};
+
+/* ================= 状态 ================= */
+const KEY = "tnv.pcc.ch13";
+let S = load();
+
+function load(){
+  try{
+    const o = JSON.parse(localStorage.getItem(KEY) || "{}");
+    return Object.assign({v:1, view:"lesson", lesson:null, ans:{}, wrong:{}, graded:{}, selfdone:{}}, o);
+  }catch(e){ return {v:1, view:"lesson", lesson:null, ans:{}, wrong:{}, graded:{}, selfdone:{}}; }
+}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+
+const $ = (s,el=document)=>el.querySelector(s);
+const $$ = (s,el=document)=>Array.from(el.querySelectorAll(s));
+const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+
+function toast(m){
+  const el=$("#toast"); el.textContent=m; el.classList.add("on");
+  clearTimeout(toast._t); toast._t=setTimeout(()=>el.classList.remove("on"),1800);
+}
+let saveT=null;
+function saveDebounced(){ clearTimeout(saveT); saveT=setTimeout(save,400); }
+
+function findLesson(id){
+  for(const u of COURSE.units) for(const l of u.lessons) if(l.id===id) return {u,l};
+  return null;
+}
+const allLessons = () => COURSE.units.flatMap(u=>u.lessons.map(l=>({u,l})));
+const itemKey = (lid,qi)=>lid+"|"+qi;
+
+function normalize(s){
+  return String(s||"").trim().toLowerCase()
+    .replace(/\s+/g,"")
+    .replace(/[，,。．、；;：:！!？?"'“”‘’（）()《》【】]/g,"")
+    .replace(/[０-９Ａ-Ｚａ-ｚ]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248));
+}
+function fillOK(v,ans){ return normalize(v)===normalize(ans) || normalize(v)===normalize(String(ans).replace(/[-]/g,"-")); }
+
+/* ================= 侧栏 ================= */
+function renderSide(){
+  const side=$("#side");
+  side.innerHTML = COURSE.units.map(u=>{
+    const btns = u.lessons.map((l,i)=>{
+      const g=S.graded[l.id];
+      const dot = g ? ((g.right/(g.total||1))>=0.8?"g":"y") : "";
+      return `<button class="nav-btn ${S.lesson===l.id?"on":""}" data-lid="${l.id}">
+        <span class="idx">${esc(l.no||l.idx||i+1)}</span><span>${esc(l.title)}</span><span class="dot ${dot}"></span>
+      </button>`;
+    }).join("");
+    return `<div class="nav-group"><div class="side-lbl">${esc(u.name)}</div>${btns}</div>`;
+  }).join("");
+  $$(".nav-btn",side).forEach(b=>b.onclick=()=>{
+    S.lesson=b.dataset.lid; S.view="lesson"; save(); $("#side").classList.remove("open"); renderAll();
+  });
+}
+
+function renderProgress(){
+  const total = allLessons().length;
+  const done = allLessons().filter(x=>S.graded[x.l.id]).length;
+  $("#prog").textContent = `${done}/${total} 课时已练`;
+}
+
+/* ================= 题目渲染 ================= */
+function renderItem(l, it, qi){
+  const tag = it.t==="single"?"单选":it.t==="judge"?"判断":it.t==="fill"?"填空":"编程";
+  let body="";
+  if(it.t==="single"){
+    const two = it.opts.length===4 && it.opts.every(o=>String(o).length<=18);
+    body = `<div class="opts ${two?"two":""}">` + it.opts.map((o,i)=>
+      `<button class="opt" data-qi="${qi}" data-oi="${i}"><span class="k">${"ABCD"[i]}</span><span>${esc(o)}</span></button>`
+    ).join("") + `</div>`;
+  }else if(it.t==="judge"){
+    body = `<div class="opts">
+      <button class="opt" data-qi="${qi}" data-oi="1"><span class="k">√</span><span>正确</span></button>
+      <button class="opt" data-qi="${qi}" data-oi="0"><span class="k">×</span><span>错误</span></button>
+    </div>`;
+  }else if(it.t==="fill"){
+    const parts = it.q.split(/(\{\})/g);
+    let bi=0;
+    body = `<span class="stem">` + parts.map(p=>{
+      if(p==="{}"){
+        const a = String(it.a[bi]||"").split("|")[0];
+        const w = Math.max(3.4, Math.min(16, a.length*1.0+1));
+        const html = `<input class="blank" data-qi="${qi}" data-bi="${bi}" data-base="${w.toFixed(1)}" style="width:${w.toFixed(1)}em" spellcheck="false" autocomplete="off">`;
+        bi++; return html;
+      }
+      return esc(p).replace(/\n/g,"<br>");
+    }).join("") + `</span>`;
+  }else{
+    body = `<div class="task">
+      <div class="ask">${esc(it.q)}</div>
+      <div style="margin-top:6px"><button class="mini" data-ref="${qi}">看参考写法</button></div>
+      <div class="ref" id="ref-${qi}"><pre>${esc(it.ref)}</pre><p style="font-size:12.5px;color:var(--ink3)">${esc(it.note||"")}</p></div>
+      <div class="selfcheck" data-qi="${qi}">
+        <button data-self="1" class="${S.selfdone[itemKey(l.id,qi)]===1?"on":""}">我写出来了</button>
+        <button data-self="0" class="${S.selfdone[itemKey(l.id,qi)]===0?"on":""}">还没写出来</button>
+      </div>
+    </div>`;
+  }
+  return `<div class="q" data-qi="${qi}" data-lid="${l.id}">
+    <span class="no">${qi+1}</span>
+    <span class="tag">${tag}</span>${(it.t==="fill"||it.t==="code")?"":`<span class="stem">${esc(it.stem).replace(/\n/g,"<br>")}</span>`}
+    ${body}
+    ${it.ex?`<div class="expl" data-ex="${qi}"><b>解析：</b>${esc(it.ex)}</div>`:""}
+  </div>`;
+}
+
+/* ================= 课时页 ================= */
+function renderLesson(){
+  const main=$("#main");
+  let lid=S.lesson;
+  if(!lid || !findLesson(lid)) lid = allLessons()[0].l.id;
+  S.lesson=lid;
+  const {u,l}=findLesson(lid);
+  const total = l.items.filter(x=>x.t!=="code").length;
+
+  const pointsHTML = (l.points||[]).map(p=>{
+    let inner = "";
+    if(p.p) inner += p.p.map(t=>`<p class="note">${t}</p>`).join("");
+    if(p.list) inner += `<ul>` + p.list.map(t=>`<li>${t}</li>`).join("") + `</ul>`;
+    if(p.code) inner += `<pre>${esc(p.code)}</pre>`;
+    return `<h3>${esc(p.h)}</h3>${inner}`;
+  }).join("");
+
+  const exHTML = (l.examples||[]).map((e,i)=>`
+    <div class="ex">
+      <div class="ex-h">例题 ${i+1}</div>
+      <div class="ex-q">${esc(e.q)}</div>
+      ${e.code?`<div class="step-lbl">代码</div><pre>${esc(e.code)}</pre>`:""}
+      ${(e.steps&&e.steps.length)?`<div class="step-lbl">逐步讲解</div><ol class="steps">`+e.steps.map(s=>`<li><b>${esc(s[0])}</b>：${esc(s[1])}</li>`).join("")+`</ol>`:""}
+      ${e.out?`<div class="step-lbl">运行输出</div><pre class="outpre">${esc(e.out)}</pre>`:""}
+      <div class="ex-a"><b>解 / 易错：</b>${e.a}</div>
+    </div>`).join("");
+
+  main.innerHTML = `
+  <div class="paper">
+    <div class="kicker">${esc(u.name)}</div>
+    <h1>${l.no?`<span style="color:var(--ink3);font-weight:600">${esc(l.no)}</span> `:""}${esc(l.title)}</h1>
+    <p class="sub">${esc(l.sub||"")}</p>
+
+    <h2>知识点</h2>
+    ${pointsHTML}
+
+    ${exHTML?`<h2>例题</h2>${exHTML}`:""}
+
+    ${l.pages&&l.pages.length?`<h2>教材原页</h2><div class="pages">`+l.pages.map(p=>`<a class="pg" href="pages/${String(p).padStart(3,'0')}.jpg" target="_blank" rel="noopener"><img src="pages/${String(p).padStart(3,'0')}.jpg" alt="教材原页 ${p}" loading="lazy"></a>`).join("")+`<p class="pg-note">自己拍的教材原页，可点开放大核对；正文以本站整理为准。</p></div>`:""}
+
+    <h2>小练习</h2>
+    <div class="bar">
+      <button class="btn primary" id="btnGrade">批改</button>
+      <button class="btn" id="btnShow">显示答案</button>
+      <button class="btn" id="btnClear">清空本课</button>
+      <div class="spacer"></div>
+      <span class="prog" id="cnt"></span>
+      <button class="btn ghost" id="btnPrint">打印</button>
+    </div>
+    <div class="score" id="score"></div>
+    <div class="qlist" id="qlist">${l.items.map((it,i)=>renderItem(l,it,i)).join("")}</div>
+  </div>
+  <div class="mbar">
+    <button class="btn" id="mShow">显示答案</button>
+    <button class="btn primary" id="mGrade">批改</button>
+  </div>`;
+
+  $("#cnt").textContent = `共 ${l.items.length} 题（自动批改 ${total} 题）`;
+  hydrate(l);
+  bind(l);
+}
+
+/* 还原作答、绑定交互 */
+function hydrate(l){
+  // 单选 / 判断
+  $$(".opt").forEach(btn=>{
+    const qi=+btn.dataset.qi, oi=+btn.dataset.oi;
+    const k = itemKey(l.id,qi);
+    const saved = S.ans[k];
+    if(saved!==undefined && String(saved)===String(oi)) btn.classList.add("sel");
+    btn.onclick=()=>{
+      $$(`.opt[data-qi="${qi}"]`).forEach(b=>b.classList.remove("sel","ok","bad"));
+      btn.classList.add("sel");
+      S.ans[k]=oi; saveDebounced();
+      const ex=$(`.expl[data-ex="${qi}"]`); if(ex) ex.classList.remove("show");
+    };
+  });
+  // 填空
+  $$(".blank").forEach(inp=>{
+    const qi=+inp.dataset.qi, bi=+inp.dataset.bi;
+    const k = itemKey(l.id,qi)+"|"+bi;
+    if(S.ans[k]!==undefined) inp.value=S.ans[k];
+    inp.addEventListener("input", ()=>{
+      S.ans[k]=inp.value; inp.classList.remove("ok","bad");
+      const ex=$(`.expl[data-ex="${qi}"]`); if(ex) ex.classList.remove("show");
+      saveDebounced();
+    });
+    inp.addEventListener("keydown",e=>{
+      if(e.key==="Enter"){ e.preventDefault(); const all=$$(".blank"); const i=all.indexOf(inp); if(i>=0&&i<all.length-1) all[i+1].focus(); }
+    });
+  });
+  // 编程题：参考写法 & 自评
+  $$("[data-ref]").forEach(b=>b.onclick=()=>{
+    $(`#ref-${b.dataset.ref}`).classList.toggle("show");
+  });
+  $$("[data-self]").forEach(b=>b.onclick=()=>{
+    const qi=+b.closest(".selfcheck").dataset.qi;
+    const k=itemKey(l.id,qi);
+    S.selfdone[k]=+b.dataset.self;
+    save();
+    $$(`.selfcheck[data-qi="${qi}"] button`).forEach(x=>x.classList.toggle("on", x.dataset.self===b.dataset.self));
+  });
+  // 恢复上次批改结果
+  const g=S.graded[l.id];
+  if(g && g.right!==undefined){
+    paintScore(g.right,g.total,l);
+  }
+}
+
+function paintScore(right,total,l){
+  const pct = total?Math.round(right/total*100):0;
+  const box=$("#score");
+  box.className = "score show " + (pct>=85?"good":pct>=60?"mid":"bad");
+  box.innerHTML = `<span class="big">${pct} 分</span>
+    <span class="s2">自动批改：对 ${right} / ${total} 题</span>`;
+}
+
+/* ================= 批改 ================= */
+function grade(l){
+  const auto = l.items.filter(x=>x.t!=="code");
+  if(!auto.length){ toast("这一课没有可自动批改的题"); return; }
+  let filled=0, right=0, total=0, wrongList=[], rightList=[];
+
+  l.items.forEach((it,qi)=>{
+    const el=$(`.q[data-qi="${qi}"]`);
+    if(!el) return;
+    if(it.t==="single"||it.t==="judge"){
+      total++;
+      const k=itemKey(l.id,qi);
+      const val=S.ans[k];
+      const ans = it.t==="single" ? it.a : (it.a?1:0);
+      $$(".opt",el).forEach(b=>{
+        b.classList.remove("ok","bad");
+        if(+b.dataset.oi===+val) b.classList.add("sel");
+      });
+      if(val!==undefined) filled++;
+      const ok = (val!==undefined && +val===+ans);
+      if(ok) right++;
+      $$(".opt",el).forEach(b=>{
+        if(+b.dataset.oi===+ans) b.classList.add("ok");
+        else if(+b.dataset.oi===+val && !ok) b.classList.add("bad");
+      });
+      if(!ok && val!==undefined) wrongList.push(qi);
+      if(ok) rightList.push(qi);
+    }else if(it.t==="fill"){
+      let itemOK=true, any=false;
+      $$(".blank",el).forEach(inp=>{
+        total++;
+        const bi=+inp.dataset.bi;
+        const ans=String(it.a[bi]).split("|");
+        const ok = ans.some(a=>fillOK(inp.value,a));
+        inp.classList.toggle("ok",ok);
+        inp.classList.toggle("bad",!ok);
+        if(inp.value.trim()){ filled++; any=true; }
+        if(ok) right++; else itemOK=false;
+      });
+      if(!itemOK && any) wrongList.push(qi);
+      if(itemOK && any) rightList.push(qi);
+    }
+  });
+
+  S.graded[l.id]={right,total,at:Date.now()};
+  // 错题本
+  wrongList.forEach(qi=>{
+    const k=itemKey(l.id,qi);
+    const prev=S.wrong[k];
+    S.wrong[k]={lid:l.id,qi,count:(prev?prev.count:0)+1,last:Date.now(),
+      my: (l.items[qi].t==="fill" ? $$(`.blank[data-qi="${qi}"]`).map(x=>x.value.trim()).filter(Boolean).join(" / ") : "")};
+  });
+  // 做对的题目自动从错题本移出
+  rightList.forEach(qi=>{
+    const k=itemKey(l.id,qi);
+    if(S.wrong[k]) delete S.wrong[k];
+  });
+  save();
+  paintScore(right,total,l);
+  updateCounts();
+  renderSide();
+  if(right===total) toast("全对，这课可以过了");
+  else if(filled===0) toast("还没作答：先做题再点批改");
+  else toast(`批改完成：错了 ${total-right} 题，点解析看原因`);
+}
+
+/* ================= 显示答案 / 清空 ================= */
+function showAnswers(l){
+  l.items.forEach((it,qi)=>{
+    const el=$(`.q[data-qi="${qi}"]`);
+    if(!el) return;
+    if(it.t==="single"||it.t==="judge"){
+      const ans = it.t==="single"?it.a:(it.a?1:0);
+      $$(".opt",el).forEach(b=>{
+        b.classList.remove("bad");
+        if(+b.dataset.oi===+ans) b.classList.add("ok");
+      });
+    }else if(it.t==="fill"){
+      $$(".blank",el).forEach(inp=>{
+        inp.classList.remove("bad");
+        const bi=+inp.dataset.bi;
+        inp.placeholder=String(it.a[bi]).split("|")[0];
+      });
+    }
+    const ex=$(`.expl[data-ex="${qi}"]`); if(ex) ex.classList.add("show");
+  });
+  toast("答案和解析已展开");
+}
+
+function clearLesson(l){
+  const pre=l.id+"|";
+  Object.keys(S.ans).forEach(k=>{ if(k.startsWith(pre)) delete S.ans[k]; });
+  Object.keys(S.selfdone).forEach(k=>{ if(k.startsWith(pre)) delete S.selfdone[k]; });
+  delete S.graded[l.id];
+  save(); renderAll(); toast("本课作答已清空");
+}
+
+/* ================= 错题本 ================= */
+function updateCounts(){
+  $("#wcount").textContent = Object.keys(S.wrong).length;
+}
+
+function renderWrong(){
+  const main=$("#main");
+  const rows=Object.entries(S.wrong).sort((a,b)=>(b[1].last||0)-(a[1].last||0));
+  if(!rows.length){
+    main.innerHTML=`<div class="paper"><h1>错题本</h1><p class="sub">做错的题会自动进来，保存在本机</p>
+      <div class="empty">还没有错题。<br>做完一课的练习点“批改”，错的会收进来。</div></div>`;
+    return;
+  }
+  const html=rows.map(([k,w])=>{
+    const f=findLesson(w.lid); if(!f) return "";
+    const it=f.l.items[w.qi]; if(!it) return "";
+    const stem = it.t==="fill" ? it.q.replace(/\{\}/g,"＿＿") : it.stem;
+    let answer="";
+    if(it.t==="single") answer=it.opts[it.a];
+    else if(it.t==="judge") answer=it.a?"正确":"错误";
+    else if(it.t==="fill") answer=it.a.map(a=>String(a).split("|")[0]).join(" / ");
+    else answer="看参考写法";
+    const d=new Date(w.last||Date.now());
+    return `<div class="wb">
+      <div class="meta"><span>${esc(f.u.name)} · ${esc(f.l.title)}</span><span>第 ${w.qi+1} 题</span>
+        <span class="n">错过 ${w.count} 次</span><span>${d.getMonth()+1}/${d.getDate()}</span></div>
+      <div>${esc(stem)}</div>
+      ${w.my?`<p style="font-size:13px;color:var(--bad);margin:4px 0 0">你答的：${esc(w.my)}</p>`:""}
+      <p style="font-size:13px;color:var(--ok);margin:2px 0 0">正确答案：${esc(answer)}</p>
+      <div class="acts">
+        <button class="mini" data-go="${w.lid}|${w.qi}">去做这题</button>
+        <button class="mini" data-rm="${k}">已掌握</button>
+      </div>
+    </div>`;
+  }).join("");
+  main.innerHTML=`<div class="paper"><h1>错题本</h1><p class="sub">共 ${rows.length} 题 · 再做对会自动移出</p>
+    <div class="bar"><button class="btn primary" id="wbFirst">从第一道开始</button><button class="btn" id="wbClear">全部清空</button></div>
+    <div style="margin-top:8px">${html}</div></div>`;
+  $$("[data-go]").forEach(b=>b.onclick=()=>{
+    const [lid,qi]=b.dataset.go.split("|");
+    S.lesson=lid; S.view="lesson"; save(); renderAll();
+    setTimeout(()=>{ const el=$(`.q[data-qi="${qi}"]`); if(el){ el.scrollIntoView({block:"center"}); } },60);
+  });
+  $$("[data-rm]").forEach(b=>b.onclick=()=>{ delete S.wrong[b.dataset.rm]; save(); updateCounts(); renderWrong(); toast("已移出"); });
+  $("#wbClear").onclick=()=>{ if(confirm("清空全部错题？")){ S.wrong={}; save(); updateCounts(); renderWrong(); } };
+  $("#wbFirst").onclick=()=>{
+    const first=Object.values(S.wrong)[0]; if(!first) return;
+    S.lesson=first.lid; S.view="lesson"; save(); renderAll();
+    setTimeout(()=>{ const el=$(`.q[data-qi="${first.qi}"]`); if(el) el.scrollIntoView({block:"center"}); },60);
+  };
+}
+
+/* ================= 导出 ================= */
+function exportData(){
+  const blob=new Blob([JSON.stringify(S,null,2)],{type:"application/json"});
+  const a=document.createElement("a");
+  const d=new Date();
+  a.href=URL.createObjectURL(blob);
+  a.download=`Python学习记录_${d.getFullYear()}${String(d.getMonth()+1).padStart(2,"0")}${String(d.getDate()).padStart(2,"0")}.json`;
+  a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),3000);
+  toast("已导出学习记录");
+}
+
+/* ================= 事件 ================= */
+function bind(l){
+  $("#btnGrade").onclick=()=>grade(l);
+  $("#btnShow").onclick=()=>showAnswers(l);
+  $("#btnClear").onclick=()=>{ if(confirm("清空本课的作答和批改记录？")) clearLesson(l); };
+  $("#btnPrint").onclick=()=>window.print();
+  const mG=$("#mGrade"), mS=$("#mShow");
+  if(mG) mG.onclick=()=>{ grade(l); window.scrollTo({top:0,behavior:"smooth"}); };
+  if(mS) mS.onclick=()=>showAnswers(l);
+}
+
+function renderAll(){
+  renderSide(); updateCounts(); renderProgress();
+  if(S.view==="wrong") renderWrong(); else renderLesson();
+  $("#btnMenu").style.display = window.innerWidth<=900 ? "inline-flex":"none";
+}
+
+$("#btnWrong").onclick=()=>{ S.view="wrong"; save(); renderAll(); };
+$("#btnExport").onclick=exportData;
+$("#btnMenu").onclick=()=>$("#side").classList.toggle("open");
+window.addEventListener("resize",()=>{ $("#btnMenu").style.display = window.innerWidth<=900?"inline-flex":"none"; });
+window.addEventListener("beforeunload", save);
+
+(function init(){
+  S.view="lesson";
+  if(!S.lesson || !findLesson(S.lesson)) S.lesson = allLessons()[0].l.id;
+  renderAll();
+})();
+</script>
+</body>
+</html>
